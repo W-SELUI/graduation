@@ -1,0 +1,143 @@
+/* Shared design tokens + base styles for all pages */
+:root {
+  --primary: #0B2545;
+  --primary-2: #13315C;
+  --accent: #B08D57;
+  --bg: #F7F5F0;
+  --paper: #FFFDF9;
+  --ink: #1C1F26;
+  --muted: #6E717A;
+  --line: #E4DFD4;
+  --ok: #2E7D5B;
+  --warn: #B7791F;
+  --danger: #B23A3A;
+  --radius: 14px;
+  --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--primary); }
+
+.kicker {
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0;
+}
+.serif { font-family: var(--serif); }
+/* Cormorant's default numbers are old-style; use regular-height digits */
+body { font-variant-numeric: lining-nums; }
+.gold-rule {
+  width: 56px;
+  height: 1px;
+  background: var(--accent);
+  border: 0;
+  margin: 22px auto;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #fff;
+  font-weight: 500;
+  font-size: 15px;
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btn.ghost { background: transparent; color: var(--primary); }
+.btn.block { width: 100%; }
+.btn.small { min-height: 38px; padding: 0 16px; font-size: 14px; }
+
+.field { display: block; margin-bottom: 18px; text-align: left; }
+.field > span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(11, 37, 69, 0.1); }
+textarea.input { min-height: 96px; resize: vertical; }
+
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+.stepper button { width: 46px; height: 46px; border: 0; background: none; font-size: 22px; color: var(--primary); }
+.stepper output { min-width: 40px; text-align: center; font-weight: 600; font-size: 18px; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 1000;
+  max-width: calc(100% - 32px);
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.demo-badge {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 999;
+  background: #FFF4D6;
+  color: #7A5A12;
+  border: 1px solid #EBD592;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+}
+
+/* Staff PIN gate (scanner + dashboard) */
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.gate-card { width: 100%; max-width: 360px; text-align: center; }
+.gate-card h1 { font-family: var(--serif); font-weight: 500; font-size: 34px; margin: 10px 0 24px; color: var(--primary); }
+.gate .error { color: var(--danger); font-size: 14px; min-height: 20px; margin: 4px 0 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

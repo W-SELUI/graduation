@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Door scanner</title>
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#0B2545" />
+<link rel="stylesheet" href="fonts.css" />
+<link rel="stylesheet" href="styles.css" />
+<style>
+  body { background: var(--primary); color: #fff; min-height: 100vh; min-height: 100dvh; }
+  .app { max-width: 520px; margin: 0 auto; padding: 14px 16px 24px; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .top h1 { font-family: var(--serif); font-weight: 500; font-size: 22px; margin: 0; }
+  .net { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: rgba(255,255,255,.75); }
+  .net i { width: 8px; height: 8px; border-radius: 50%; background: #4ADE80; }
+  .net.off i { background: #F59E0B; }
+  .count { margin: 14px 0; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,.07);
+    display: flex; justify-content: space-between; align-items: baseline; }
+  .count b { font-family: var(--serif); font-size: 38px; font-weight: 500; line-height: 1; }
+  .count span { font-size: 13px; color: rgba(255,255,255,.65); }
+  .camera { position: relative; border-radius: 18px; overflow: hidden; background: #000; aspect-ratio: 1 / 1; }
+  #reader { width: 100%; height: 100%; }
+  #reader video { object-fit: cover; width: 100% !important; height: 100% !important; }
+  #reader img[alt="Info icon"], #reader__dashboard_section_csr span { display: none !important; }
+  .cam-msg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 24px; gap: 14px; color: rgba(255,255,255,.85); font-size: 14px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .btn.light { background: #fff; color: var(--primary); border-color: #fff; }
+  .btn.outline { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+  .queue { margin-top: 12px; font-size: 13px; color: #FCD34D; text-align: center; min-height: 18px; }
+  .who { margin-top: auto; padding-top: 16px; font-size: 12px; color: rgba(255,255,255,.5); text-align: center; }
+  .who button { background: none; border: 0; color: rgba(255,255,255,.75); text-decoration: underline; font-size: 12px; }
+
+  /* bottom sheet */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .sheet-bg.show { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 51; background: var(--paper); color: var(--ink);
+    border-radius: 22px 22px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto;
+    transform: translateY(105%); transition: transform .28s cubic-bezier(.2,.8,.2,1); max-height: 88vh; overflow-y: auto; }
+  .sheet.show { transform: none; }
+  .sheet h2 { font-family: var(--serif); font-weight: 500; font-size: 30px; margin: 4px 0 2px; color: var(--primary); word-break: break-word; }
+  .sheet .sub { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+  .pill { display: inline-block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+  .pill.ok { background: #E3F2EA; color: var(--ok); }
+  .pill.warn { background: #FDF1DC; color: var(--warn); }
+  .pill.bad { background: #F8E1E1; color: var(--danger); }
+  .sheet .line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 20px; }
+  .sheet .actions { display: grid; gap: 10px; }
+  .search-list { list-style: none; padding: 0; margin: 12px 0 0; max-height: 50vh; overflow-y: auto; }
+  .search-list li button { width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line);
+    padding: 14px 4px; display: flex; justify-content: space-between; gap: 10px; }
+  .search-list small { color: var(--muted); }
+  .done-flash { position: fixed; inset: 0; z-index: 60; background: var(--ok); color: #fff; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 24px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .done-flash.show { opacity: 1; }
+  .done-flash b { font-size: 72px; line-height: 1; }
+  .done-flash h3 { font-family: var(--serif); font-weight: 500; font-size: 34px; margin: 14px 0 4px; }
+</style>
+</head>
+<body>
+
+<!-- PIN gate -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <p class="kicker">Door scanner</p>
+    <h1 id="gateTitle">Staff only</h1>
+    <label class="field"><span>Staff PIN</span><input class="input" id="pin" type="password" inputmode="numeric" autocomplete="off" /></label>
+    <label class="field"><span>Your name (usher)</span><input class="input" id="usher" maxlength="40" placeholder="e.g. Soane" /></label>
+    <div class="error" id="gateErr"></div>
+    <button class="btn block" id="gateBtn">Start scanning</button>
+    <p class="note" id="demoNote" style="font-size:13px;color:var(--muted);margin-top:14px" hidden>Demo mode — PIN is 1234</p>
+  </div>
+</div>
+
+<div class="app">
+  <div class="top">
+    <h1 id="title">Door</h1>
+    <span class="net" id="net"><i></i><span id="netTxt">Online</span></span>
+  </div>
+
+  <div class="count">
+    <div><b id="arrived">0</b> <span>people arrived</span></div>
+    <span id="expected"></span>
+  </div>
+
+  <div class="camera">
+    <div id="reader"></div>
+    <div class="cam-msg" id="camMsg">
+      <span>Camera is off</span>
+      <button class="btn light small" id="camBtn">Start camera</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <button class="btn light" id="findBtn">Find by name</button>
+    <button class="btn outline" id="walkBtn">+ Walk-in</button>
+  </div>
+  <div class="queue" id="queue"></div>
+
+  <div class="who"><span id="whoTxt"></span> · <button id="logout">Switch usher</button></div>
+</div>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"></div>
+<div class="done-flash" id="flash"><b>✓</b><h3 id="flashName"></h3><p id="flashSub"></p></div>
+<div class="toast" id="toast"></div>
+
+<script src="lib/html5-qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+(function () {
+  const E = window.EVENT;
+  const $ = (id) => document.getElementById(id);
+  const K = (k) => k + "_" + E.slug;
+  if (E.colors && E.colors.primary) document.documentElement.style.setProperty("--primary", E.colors.primary);
+  $("title").textContent = E.honoree.firstName + "'s door";
+  $("gateTitle").textContent = E.honoree.firstName + "'s " + E.eventType;
+  if (API.demo) $("demoNote").hidden = false;
+
+  let PIN = localStorage.getItem(K("staff_pin")) || "";
+  let USHER = localStorage.getItem(K("usher")) || "";
+  let guests = loadJSON(K("guest_cache"), []);   // cached guest list (works offline)
+  let queue = loadJSON(K("scan_queue"), []);      // check-ins waiting to upload
+  let online = navigator.onLine;
+  let scanner = null, scanning = false, sheetOpen = false, lastScan = { text: "", at: 0 };
+
+  function loadJSON(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+  function saveCache() { localStorage.setItem(K("guest_cache"), JSON.stringify(guests)); }
+  function saveQueue() { localStorage.setItem(K("scan_queue"), JSON.stringify(queue)); }
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 3200);
+  }
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => {
+      if (k === "class") n.className = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v);
+    });
+    kids.forEach((c) => n.append(c));
+    return n;
+  }
+  const timeStr = (iso) => iso ? new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+
+  /* ---------- PIN gate ---------- */
+  $("pin").value = PIN; $("usher").value = USHER;
+  async function login() {
+    const pin = $("pin").value.trim();
+    USHER = $("usher").value.trim();
+    $("gateErr").textContent = "";
+    $("gateBtn").disabled = true;
+    try {
+      const r = await API.list(pin);
+      if (!r.ok) { $("gateErr").textContent = r.error === "bad_pin" ? "Wrong PIN." : "Something went wrong."; return; }
+      PIN = pin;
+      localStorage.setItem(K("staff_pin"), PIN);
+      localStorage.setItem(K("usher"), USHER);
+      guests = r.guests; saveCache();
+      enterApp();
+    } catch (e) {
+      // offline but PIN was accepted before on this phone
+      if (pin && pin === localStorage.getItem(K("staff_pin"))) { PIN = pin; enterApp(); toast("Offline — using saved guest list"); }
+      else $("gateErr").textContent = "No internet. Connect once to log in.";
+    } finally { $("gateBtn").disabled = false; }
+  }
+  $("gateBtn").onclick = login;
+  $("pin").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
+  $("logout").onclick = () => { $("gate").style.display = ""; stopCamera(); };
+
+  function enterApp() {
+    $("gate").style.display = "none";
+    $("whoTxt").textContent = USHER ? "Usher: " + USHER : "Usher";
+    render();
+    startCamera();
+  }
+
+  /* ---------- Counts + status ---------- */
+  function render() {
+    const arrived = guests.filter((g) => g.checkedIn).reduce((s, g) => s + (Number(g.arrived) || 0), 0);
+    const expected = guests.filter((g) => g.attending === "Yes" && g.source !== "Walk-in").reduce((s, g) => s + (Number(g.partySize) || 0), 0);
+    $("arrived").textContent = arrived;
+    $("expected").textContent = expected ? "of " + expected + " expected" : "";
+    $("net").classList.toggle("off", !online);
+    $("netTxt").textContent = online ? "Online" : "Offline";
+    $("queue").textContent = queue.length ? queue.length + " check-in" + (queue.length > 1 ? "s" : "") + " saved on this phone — will upload when online" : "";
+  }
+
+  /* ---------- Camera ---------- */
+  let starting = false;
+  async function startCamera() {
+    if (scanning || starting) return;
+    starting = true;
+    $("camMsg").hidden = true;
+    try {
+      scanner = scanner || new Html5Qrcode("reader", { verbose: false });
+      await scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: (w, h) => {
+        const s = Math.floor(Math.min(w, h) * 0.64); return { width: s, height: s }; } }, onScan, () => {});
+      scanning = true;
+    } catch (e) {
+      $("camMsg").hidden = false;
+      $("camMsg").firstElementChild.textContent = "Couldn't open the camera. Allow camera access, then tap Start.";
+    } finally { starting = false; }
+  }
+  async function stopCamera() {
+    if (scanner && scanning) { try { await scanner.stop(); } catch (e) {} }
+    scanning = false; $("camMsg").hidden = false;
+  }
+  $("camBtn").onclick = startCamera;
+
+  function onScan(text) {
+    if (sheetOpen) return;
+    const now = Date.now();
+    if (text === lastScan.text && now - lastScan.at < 3000) return; // ignore the same code twice in a row
+    lastScan = { text, at: now };
+    if (navigator.vibrate) navigator.vibrate(60);
+    const id = API.parseQr(text);
+    if (!id) { showUnknown("This QR code isn't an invitation ticket."); return; }
+    openGuest(id);
+  }
+
+  /* ---------- Sheets ---------- */
+  function openSheet(...children) {
+    const s = $("sheet"); s.textContent = ""; children.forEach((c) => s.append(c));
+    s.classList.add("show"); $("sheetBg").classList.add("show"); sheetOpen = true;
+    if (scanner && scanning) { try { scanner.pause(true); } catch (e) {} }
+  }
+  function closeSheet() {
+    $("sheet").classList.remove("show"); $("sheetBg").classList.remove("show"); sheetOpen = false;
+    if (scanner && scanning) { try { scanner.resume(); } catch (e) {} }
+  }
+  $("sheetBg").onclick = closeSheet;
+
+  async function openGuest(id) {
+    let g = guests.find((x) => x.id === id);
+    if (!g && online) {
+      try { const r = await API.lookup(id); if (r.ok) { g = r.guest; guests.push(g); saveCache(); } } catch (e) {}
+    }
+    if (!g) {
+      showUnknown(online ? "Ticket " + id + " isn't on the guest list." : "Ticket " + id + " isn't in the saved list (offline).", id);
+      return;
+    }
+    if (g.checkedIn) {
+      openSheet(
+        el("span", { class: "pill warn" }, "Already checked in"),
+        el("h2", {}, g.name),
+        el("p", { class: "sub" }, (g.arrived || g.partySize) + " people · at " + timeStr(g.checkinTime) + (g.checkedInBy ? " by " + g.checkedInBy : "")),
+        el("div", { class: "actions" },
+          el("button", { class: "btn", onclick: closeSheet }, "OK"),
+          el("button", { class: "btn ghost", onclick: () => undo(g) }, "Undo this check-in"))
+      );
+      return;
+    }
+    if (g.attending === "No") {
+      // still let them in — plans change
+    }
+    let count = Number(g.partySize) || 1;
+    const out = el("output", {}, String(count));
+    const step = (d) => { count = Math.max(1, Math.min(50, count + d)); out.textContent = count; };
+    openSheet(
+      el("span", { class: g.attending === "No" ? "pill bad" : "pill ok" }, g.attending === "No" ? "Said they couldn't come" : "On the guest list"),
+      el("h2", {}, g.name),
+      el("p", { class: "sub" }, "RSVP for " + g.partySize + (g.partySize == 1 ? " person" : " people") + " · ticket " + g.id),
+      el("div", { class: "line" }, el("span", {}, "How many arrived?"),
+        el("div", { class: "stepper" },
+          el("button", { type: "button", onclick: () => step(-1), "aria-label": "Fewer" }, "−"), out,
+          el("button", { type: "button", onclick: () => step(1), "aria-label": "More" }, "+"))),
+      el("div", { class: "actions" },
+        el("button", { class: "btn", onclick: () => checkIn(g, count) }, "Check in"),
+        el("button", { class: "btn ghost", onclick: closeSheet }, "Cancel"))
+    );
+  }
+
+  function showUnknown(msg, id) {
+    openSheet(
+      el("span", { class: "pill bad" }, "Not found"),
+      el("h2", {}, "Hmm, not recognised"),
+      el("p", { class: "sub" }, msg),
+      el("div", { class: "actions" },
+        el("button", { class: "btn", onclick: () => walkinSheet() }, "Add as walk-in"),
+        el("button", { class: "btn ghost", onclick: closeSheet }, "Close"))
+    );
+  }
+
+  function walkinSheet() {
+    let count = 1;
+    const name = el("input", { class: "input", maxlength: "80", placeholder: "Name or family name" });
+    const out = el("output", {}, "1");
+    const step = (d) => { count = Math.max(1, Math.min(50, count + d)); out.textContent = count; };
+    openSheet(
+      el("span", { class: "pill warn" }, "Walk-in"),
+      el("h2", {}, "Add a walk-in"),
+      el("p", { class: "sub" }, "For guests who didn't RSVP or forgot their ticket."),
+      el("label", { class: "field" }, el("span", {}, "Name"), name),
+      el("div", { class: "line" }, el("span", {}, "How many people?"),
+        el("div", { class: "stepper" },
+          el("button", { type: "button", onclick: () => step(-1), "aria-label": "Fewer" }, "−"), out,
+          el("button", { type: "button", onclick: () => step(1), "aria-label": "More" }, "+"))),
+      el("div", { class: "actions" },
+        el("button", { class: "btn", onclick: () => addWalkin(name.value.trim(), count) }, "Check in walk-in"),
+        el("button", { class: "btn ghost", onclick: closeSheet }, "Cancel"))
+    );
+    setTimeout(() => name.focus(), 300);
+  }
+  $("walkBtn").onclick = walkinSheet;
+
+  function findSheet() {
+    const q = el("input", { class: "input", placeholder: "Type a name…", autocomplete: "off" });
+    const list = el("ul", { class: "search-list" });
+    const draw = () => {
+      const term = q.value.trim().toLowerCase();
+      list.textContent = "";
+      guests.filter((g) => !term || String(g.name).toLowerCase().includes(term))
+        .sort((a, b) => String(a.name).localeCompare(String(b.name))).slice(0, 40)
+        .forEach((g) => list.append(el("li", {}, el("button", { onclick: () => { closeSheet(); setTimeout(() => openGuest(g.id), 250); } },
+          el("span", {}, g.name),
+          el("small", {}, g.checkedIn ? "✓ in" : g.attending === "No" ? "declined" : g.partySize + " ppl")))));
+      if (!list.children.length) list.append(el("li", { style: "padding:14px 4px;color:var(--muted)" }, "No matches"));
+    };
+    q.addEventListener("input", draw);
+    openSheet(el("h2", {}, "Find a guest"), el("p", { class: "sub" }, "For guests without their phone or ticket."), q, list);
+    draw();
+    setTimeout(() => q.focus(), 300);
+  }
+  $("findBtn").onclick = findSheet;
+
+  /* ---------- Actions (saved locally first, then uploaded) ---------- */
+  function flash(name, sub) {
+    $("flashName").textContent = name; $("flashSub").textContent = sub;
+    $("flash").classList.add("show");
+    setTimeout(() => $("flash").classList.remove("show"), 1400);
+  }
+
+  function checkIn(g, count) {
+    const time = new Date().toISOString();
+    g.checkedIn = true; g.arrived = count; g.checkinTime = time; g.checkedInBy = USHER;
+    saveCache();
+    queue.push({ op: "checkin", opId: API.makeId(10), id: g.id, count, by: USHER, time });
+    saveQueue();
+    closeSheet(); render();
+    flash(g.name, count + (count == 1 ? " person" : " people") + " checked in");
+    flush();
+  }
+
+  function addWalkin(name, count) {
+    if (!name) { toast("Please type a name"); return; }
+    const time = new Date().toISOString(), opId = API.makeId(10);
+    guests.push({ id: "local-" + opId, name, partySize: count, attending: "Yes", checkedIn: true, arrived: count,
+      checkinTime: time, checkedInBy: USHER, source: "Walk-in", _local: true });
+    saveCache();
+    queue.push({ op: "walkin", opId, name, count, by: USHER, time });
+    saveQueue();
+    closeSheet(); render();
+    flash(name, "Walk-in · " + count + (count == 1 ? " person" : " people"));
+    flush();
+  }
+
+  async function undo(g) {
+    if (!online) { toast("Undo needs internet"); return; }
+    try {
+      const r = await API.undo(PIN, g.id);
+      if (r.ok) { Object.assign(g, r.guest); saveCache(); closeSheet(); render(); toast("Check-in undone"); }
+      else toast("Couldn't undo");
+    } catch (e) { toast("Couldn't undo — no internet"); }
+  }
+
+  let flushing = false;
+  async function flush() {
+    if (flushing || !queue.length) return refresh();
+    flushing = true;
+    const batch = queue.slice(0, 25);
+    try {
+      const r = await API.sync(PIN, batch);
+      if (!r.ok) throw new Error(r.error);
+      setOnline(true);
+      const done = new Set(batch.map((b) => b.opId));
+      queue = queue.filter((q) => !done.has(q.opId)); saveQueue();
+      r.results.forEach((res) => {
+        if (res.status === "already" && res.guest && res.guest.checkedInBy !== USHER) {
+          // another usher got there first — fine, server keeps the first one
+        }
+        if (!res.ok && res.error === "not_found") toast("A scanned ticket (" + res.id + ") wasn't on the list");
+      });
+      flushing = false;
+      if (queue.length) return flush();
+      await refresh();
+    } catch (e) {
+      flushing = false;
+      setOnline(false);
+    }
+    render();
+  }
+
+  async function refresh() {
+    try {
+      const r = await API.list(PIN);
+      if (r.ok) {
+        // keep local walk-ins that haven't uploaded yet
+        const pending = guests.filter((g) => g._local && queue.some((q) => "local-" + q.opId === g.id));
+        guests = r.guests.concat(pending); saveCache(); setOnline(true);
+      }
+    } catch (e) { setOnline(false); }
+    render();
+  }
+
+  function setOnline(v) { online = v; render(); }
+  window.addEventListener("online", () => { online = true; flush(); });
+  window.addEventListener("offline", () => setOnline(false));
+  setInterval(flush, 15000);
+
+  /* ---------- Start ---------- */
+  if (PIN) {
+    // try straight in with the saved PIN
+    API.list(PIN).then((r) => {
+      if (r.ok) { guests = r.guests; saveCache(); enterApp(); flush(); }
+    }).catch(() => { enterApp(); setOnline(false); });
+  }
+})();
+</script>
+</body>
+</html>

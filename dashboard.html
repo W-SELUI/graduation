@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Guest dashboard</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="fonts.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 22px 18px 60px;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+      }
+      header h1 {
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: 34px;
+        margin: 4px 0 0;
+        color: var(--primary);
+      }
+      .updated {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+      .card {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 16px;
+      }
+      .card .big {
+        font-family: var(--serif);
+        font-size: 42px;
+        line-height: 1;
+        color: var(--primary);
+      }
+      .card .lbl {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+      .card.hero {
+        grid-column: span 2;
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+      }
+      .card.hero .big {
+        color: #fff;
+        font-size: 64px;
+      }
+      .card.hero .lbl {
+        color: rgba(255, 255, 255, 0.7);
+      }
+      .bar {
+        height: 6px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.18);
+        margin-top: 14px;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--accent);
+        transition: width 0.6s;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1.6fr;
+        gap: 12px;
+        margin-top: 12px;
+        align-items: start;
+      }
+      h2 {
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: 24px;
+        margin: 0 0 12px;
+        color: var(--primary);
+      }
+      .prog {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .prog li button {
+        width: 100%;
+        text-align: left;
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .prog li button small {
+        color: var(--muted);
+      }
+      .prog li.now button {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+      }
+      .prog li.now button small {
+        color: rgba(255, 255, 255, 0.7);
+      }
+      .prog li.done button {
+        opacity: 0.55;
+      }
+      .tools {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .tools .input {
+        flex: 1 1 200px;
+        min-height: 42px;
+      }
+      .chip {
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 999px;
+        padding: 0 14px;
+        min-height: 42px;
+        font-size: 13px;
+      }
+      .chip.on {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th {
+        text-align: left;
+        font-weight: 500;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        padding: 8px 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      td {
+        padding: 10px 6px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      td small {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .st {
+        font-size: 12px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .st.in {
+        background: #e3f2ea;
+        color: var(--ok);
+      }
+      .st.wait {
+        background: #eef1f6;
+        color: var(--primary);
+      }
+      .st.no {
+        background: #f3efea;
+        color: var(--muted);
+      }
+      .tbl-wrap {
+        overflow-x: auto;
+      }
+      .msgs {
+        display: grid;
+        gap: 10px;
+      }
+      .msg {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 14px;
+      }
+      .msg b {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 4px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .add-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .add-row .input {
+        flex: 1 1 180px;
+        min-height: 42px;
+      }
+      .link-out {
+        font-size: 13px;
+        margin-top: 10px;
+        word-break: break-all;
+      }
+      @media (max-width: 760px) {
+        .cards {
+          grid-template-columns: 1fr 1fr;
+        }
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+        .hide-sm {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="gate" id="gate">
+      <div class="gate-card">
+        <p class="kicker">Host dashboard</p>
+        <h1 id="gateTitle">Staff only</h1>
+        <label class="field"
+          ><span>Staff PIN</span
+          ><input
+            class="input"
+            id="pin"
+            type="password"
+            inputmode="numeric"
+            autocomplete="off"
+        /></label>
+        <div class="error" id="gateErr"></div>
+        <button class="btn block" id="gateBtn">Open dashboard</button>
+        <p
+          id="demoNote"
+          style="font-size: 13px; color: var(--muted); margin-top: 14px"
+          hidden
+        >
+          Demo mode — PIN is 1234
+        </p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <header>
+        <div>
+          <p class="kicker">Live guest count</p>
+          <h1 id="title">Dashboard</h1>
+        </div>
+        <div class="updated" id="updated"></div>
+      </header>
+
+      <div class="cards">
+        <div class="card hero">
+          <div class="big" id="sArrived">0</div>
+          <div class="lbl" id="sArrivedLbl">people arrived</div>
+          <div class="bar"><i id="sBar"></i></div>
+        </div>
+        <div class="card">
+          <div class="big" id="sExpected">0</div>
+          <div class="lbl">people said yes</div>
+        </div>
+        <div class="card">
+          <div class="big" id="sWalkins">0</div>
+          <div class="lbl">walk-in people</div>
+        </div>
+        <div class="card">
+          <div class="big" id="sGroups">0/0</div>
+          <div class="lbl">RSVP groups arrived</div>
+        </div>
+        <div class="card">
+          <div class="big" id="sWaiting">0</div>
+          <div class="lbl">people still to arrive</div>
+        </div>
+        <div class="card">
+          <div class="big" id="sNo">0</div>
+          <div class="lbl">can't make it</div>
+        </div>
+        <div class="card">
+          <div class="big" id="sReplies">0</div>
+          <div class="lbl">total replies</div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <div class="card">
+            <h2>Now on</h2>
+            <p
+              style="font-size: 13px; color: var(--muted); margin: -6px 0 12px"
+            >
+              Tap the item that's happening. Guests who are checked in see it
+              highlighted on their invite.
+            </p>
+            <ul class="prog" id="prog"></ul>
+            <button class="btn ghost small" id="clearNow">Clear</button>
+          </div>
+          <div class="card" style="margin-top: 12px">
+            <h2>Add a guest</h2>
+            <p
+              style="font-size: 13px; color: var(--muted); margin: -6px 0 12px"
+            >
+              For family without a phone. You get a ticket you can print or
+              send.
+            </p>
+            <div class="add-row">
+              <input
+                class="input"
+                id="addName"
+                placeholder="Name"
+                maxlength="80"
+              />
+              <input
+                class="input"
+                id="addCount"
+                type="number"
+                min="1"
+                max="50"
+                value="1"
+                style="flex: 0 0 80px"
+                aria-label="Number of people"
+              />
+              <button class="btn small" id="addBtn">Add</button>
+            </div>
+            <div class="link-out" id="addOut"></div>
+          </div>
+          <div class="card" style="margin-top: 12px">
+            <h2 id="msgTitle">Messages</h2>
+            <div class="msgs" id="msgs"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Guests</h2>
+          <div class="tools">
+            <input class="input" id="search" placeholder="Search names…" />
+            <button class="chip on" data-f="all">All</button>
+            <button class="chip" data-f="in">Arrived</button>
+            <button class="chip" data-f="wait">Not yet</button>
+            <button class="chip" data-f="no">Declined</button>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>RSVP</th>
+                  <th>Status</th>
+                  <th class="hide-sm">Ticket</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script src="config.js"></script>
+    <script src="api.js"></script>
+    <script>
+      (function () {
+        const E = window.EVENT;
+        const $ = (id) => document.getElementById(id);
+        const K = (k) => k + "_" + E.slug;
+        if (E.colors) {
+          if (E.colors.primary)
+            document.documentElement.style.setProperty(
+              "--primary",
+              E.colors.primary,
+            );
+          if (E.colors.accent)
+            document.documentElement.style.setProperty(
+              "--accent",
+              E.colors.accent,
+            );
+          if (E.colors.background)
+            document.documentElement.style.setProperty(
+              "--bg",
+              E.colors.background,
+            );
+        }
+        $("title").textContent = E.honoree.firstName + "'s " + E.eventType;
+        $("gateTitle").textContent = E.honoree.firstName + "'s " + E.eventType;
+        $("msgTitle").textContent = "Messages for " + E.honoree.firstName;
+        if (API.demo) $("demoNote").hidden = false;
+
+        let PIN = localStorage.getItem(K("staff_pin")) || "";
+        let guests = [],
+          nowIndex = -1,
+          filter = "all";
+
+        function toast(msg) {
+          const t = $("toast");
+          t.textContent = msg;
+          t.classList.add("show");
+          clearTimeout(toast._t);
+          toast._t = setTimeout(() => t.classList.remove("show"), 2800);
+        }
+        function el(tag, attrs, ...kids) {
+          const n = document.createElement(tag);
+          Object.entries(attrs || {}).forEach(([k, v]) => {
+            if (k === "class") n.className = v;
+            else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+            else n.setAttribute(k, v);
+          });
+          kids.forEach((c) => n.append(c));
+          return n;
+        }
+        const timeStr = (iso) =>
+          iso
+            ? new Date(iso).toLocaleTimeString([], {
+                hour: "numeric",
+                minute: "2-digit",
+              })
+            : "";
+        const ticketUrl = (id) =>
+          new URL("index.html?t=" + encodeURIComponent(id), location.href).href;
+
+        /* ---------- gate ---------- */
+        $("pin").value = PIN;
+        async function login() {
+          const pin = $("pin").value.trim();
+          $("gateErr").textContent = "";
+          try {
+            const r = await API.list(pin);
+            if (!r.ok) {
+              $("gateErr").textContent =
+                r.error === "bad_pin" ? "Wrong PIN." : "Something went wrong.";
+              return;
+            }
+            PIN = pin;
+            localStorage.setItem(K("staff_pin"), PIN);
+            $("gate").style.display = "none";
+            apply(r);
+            setInterval(load, 15000);
+          } catch (e) {
+            $("gateErr").textContent = "No internet connection.";
+          }
+        }
+        $("gateBtn").onclick = login;
+        $("pin").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") login();
+        });
+
+        async function load() {
+          try {
+            const r = await API.list(PIN);
+            if (r.ok) apply(r);
+          } catch (e) {
+            $("updated").textContent = "Offline — showing last update";
+          }
+        }
+
+        function apply(r) {
+          guests = r.guests || [];
+          nowIndex = typeof r.now === "number" ? r.now : -1;
+          render();
+          $("updated").textContent =
+            "Updated " +
+            new Date().toLocaleTimeString([], {
+              hour: "numeric",
+              minute: "2-digit",
+              second: "2-digit",
+            }) +
+            (API.demo ? " · demo mode" : "");
+        }
+
+        /* ---------- render ---------- */
+        function render() {
+          const rsvpYes = guests.filter(
+            (g) => g.attending === "Yes" && g.source !== "Walk-in",
+          );
+          const expected = rsvpYes.reduce(
+            (s, g) => s + (Number(g.partySize) || 0),
+            0,
+          );
+          const arrived = guests
+            .filter((g) => g.checkedIn)
+            .reduce((s, g) => s + (Number(g.arrived) || 0), 0);
+          const walk = guests
+            .filter((g) => g.source === "Walk-in")
+            .reduce((s, g) => s + (Number(g.arrived) || 0), 0);
+          const groupsIn = rsvpYes.filter((g) => g.checkedIn).length;
+          const waiting = rsvpYes
+            .filter((g) => !g.checkedIn)
+            .reduce((s, g) => s + (Number(g.partySize) || 0), 0);
+          const no = guests.filter((g) => g.attending === "No").length;
+
+          $("sArrived").textContent = arrived;
+          $("sArrivedLbl").textContent =
+            "people arrived" + (expected ? " · " + expected + " expected" : "");
+          $("sBar").style.width = expected
+            ? Math.min(100, (arrived / expected) * 100) + "%"
+            : "0";
+          $("sExpected").textContent = expected;
+          $("sWalkins").textContent = walk;
+          $("sGroups").textContent = groupsIn + "/" + rsvpYes.length;
+          $("sWaiting").textContent = waiting;
+          $("sNo").textContent = no;
+          $("sReplies").textContent = guests.filter(
+            (g) => g.source !== "Walk-in",
+          ).length;
+
+          // program
+          const prog = $("prog");
+          prog.textContent = "";
+          E.program.forEach((p, i) => {
+            const li = el(
+              "li",
+              { class: i === nowIndex ? "now" : i < nowIndex ? "done" : "" },
+              el(
+                "button",
+                { onclick: () => setNow(i) },
+                el("span", {}, p.title),
+                el("small", {}, i === nowIndex ? "NOW" : p.by || ""),
+              ),
+            );
+            prog.append(li);
+          });
+
+          // table
+          const term = $("search").value.trim().toLowerCase();
+          const rows = $("rows");
+          rows.textContent = "";
+          const list = guests
+            .filter(
+              (g) =>
+                !term ||
+                String(g.name).toLowerCase().includes(term) ||
+                String(g.id).toLowerCase() === term,
+            )
+            .filter((g) =>
+              filter === "all"
+                ? true
+                : filter === "in"
+                  ? g.checkedIn
+                  : filter === "wait"
+                    ? !g.checkedIn && g.attending === "Yes"
+                    : g.attending === "No",
+            )
+            .sort(
+              (a, b) =>
+                b.checkedIn - a.checkedIn ||
+                String(a.name).localeCompare(String(b.name)),
+            );
+          list.forEach((g) => {
+            const status = g.checkedIn
+              ? el(
+                  "span",
+                  { class: "st in" },
+                  "✓ " + g.arrived + " in · " + timeStr(g.checkinTime),
+                )
+              : g.attending === "No"
+                ? el("span", { class: "st no" }, "Declined")
+                : el("span", { class: "st wait" }, "Not yet");
+            const nameCell = el("td", {}, String(g.name));
+            if (g.source && g.source !== "RSVP")
+              nameCell.append(el("small", {}, g.source));
+            if (g.phone) nameCell.append(el("small", {}, String(g.phone)));
+            const tCell = el("td", { class: "hide-sm" });
+            if (g.source !== "Walk-in")
+              tCell.append(
+                el(
+                  "a",
+                  {
+                    href: ticketUrl(g.id) + "&view=1",
+                    target: "_blank",
+                    rel: "noopener",
+                  },
+                  String(g.id),
+                ),
+              );
+            rows.append(
+              el(
+                "tr",
+                {},
+                nameCell,
+                el(
+                  "td",
+                  {},
+                  g.attending === "No"
+                    ? "—"
+                    : g.source === "Walk-in"
+                      ? "walk-in"
+                      : g.partySize +
+                        (g.partySize == 1 ? " person" : " people"),
+                ),
+                el("td", {}, status),
+                tCell,
+              ),
+            );
+          });
+          if (!list.length)
+            rows.append(
+              el(
+                "tr",
+                {},
+                el(
+                  "td",
+                  {
+                    colspan: "4",
+                    style: "color:var(--muted);padding:18px 6px",
+                  },
+                  guests.length ? "No matches" : "No replies yet",
+                ),
+              ),
+            );
+
+          // messages
+          const msgs = $("msgs");
+          msgs.textContent = "";
+          guests
+            .filter((g) => g.message)
+            .forEach((g) =>
+              msgs.append(
+                el(
+                  "div",
+                  { class: "msg" },
+                  el("b", {}, String(g.name)),
+                  String(g.message),
+                ),
+              ),
+            );
+          if (!msgs.children.length)
+            msgs.append(
+              el(
+                "p",
+                { style: "color:var(--muted);font-size:14px;margin:0" },
+                "No messages yet.",
+              ),
+            );
+        }
+
+        $("search").addEventListener("input", render);
+        document.querySelectorAll(".chip").forEach(
+          (c) =>
+            (c.onclick = () => {
+              document
+                .querySelectorAll(".chip")
+                .forEach((x) => x.classList.remove("on"));
+              c.classList.add("on");
+              filter = c.dataset.f;
+              render();
+            }),
+        );
+
+        async function setNow(i) {
+          nowIndex = i;
+          render();
+          try {
+            const r = await API.setNow(PIN, i);
+            if (!r.ok) toast("Couldn't update");
+            else toast(i >= 0 ? "Now on: " + E.program[i].title : "Cleared");
+          } catch (e) {
+            toast("No internet — try again");
+          }
+        }
+        $("clearNow").onclick = () => setNow(-1);
+
+        $("addBtn").onclick = async () => {
+          const name = $("addName").value.trim();
+          const count = parseInt($("addCount").value, 10) || 1;
+          if (!name) {
+            toast("Type a name first");
+            return;
+          }
+          $("addBtn").disabled = true;
+          try {
+            const r = await API.addGuest(PIN, {
+              name,
+              partySize: count,
+              attending: "Yes",
+            });
+            if (!r.ok) throw new Error();
+            $("addName").value = "";
+            $("addCount").value = 1;
+            const out = $("addOut");
+            out.textContent = "";
+            out.append(
+              "Added. ",
+              el(
+                "a",
+                {
+                  href: ticketUrl(r.id) + "&view=1",
+                  target: "_blank",
+                  rel: "noopener",
+                },
+                "Open " + name + "'s ticket",
+              ),
+              " to print it, or send them this link: ",
+              el("code", {}, ticketUrl(r.id)),
+            );
+            load();
+          } catch (e) {
+            toast("Couldn't add — check internet");
+          } finally {
+            $("addBtn").disabled = false;
+          }
+        };
+
+        if (PIN) login();
+      })();
+    </script>
+  </body>
+</html>
