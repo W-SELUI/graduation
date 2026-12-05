@@ -11,7 +11,7 @@ window.EVENT = {
   // Paste your Google Apps Script web app URL here (see SETUP.md).
   // Leave it empty ("") to run in DEMO MODE: everything works,
   // but data is only saved in this browser. Demo staff PIN is 1234.
-  apiUrl: "",
+  apiUrl: "https://script.google.com/macros/s/AKfycbxFnturd6zOHnTdkuknUyRhMXzVXNpqCTSPiEo_glpjf6ow3WS_b5VoiJ1aeQosyzJ0/exec",
 
   // ---------- Who and what ----------
   eventType: "Graduation Celebration",
