@@ -229,6 +229,74 @@
         margin-top: 10px;
         word-break: break-all;
       }
+      .qr-btn {
+        border: 1px solid var(--accent);
+        background: #fff;
+        color: var(--primary);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+      }
+      .qr-sheet {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        background: rgba(7, 26, 51, 0.82);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .qr-sheet.show {
+        display: flex;
+      }
+      .qr-box {
+        width: 100%;
+        max-width: 360px;
+        background: var(--bg);
+        border-radius: 18px;
+        padding: 24px 20px;
+        text-align: center;
+      }
+      .qr-box h2 {
+        margin: 6px 0 2px;
+        font-size: 28px;
+        word-break: break-word;
+      }
+      .qr-sub {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0;
+      }
+      .qr-code {
+        display: inline-block;
+        background: #fff;
+        padding: 18px;
+        border-radius: 14px;
+        margin: 16px 0 8px;
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+      .qr-code canvas,
+      .qr-code img {
+        display: block;
+        width: 240px !important;
+        height: 240px !important;
+      }
+      .qr-id {
+        letter-spacing: 0.32em;
+        font-size: 14px;
+        color: var(--primary);
+        margin: 0 0 6px;
+        font-weight: 500;
+      }
+      .qr-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 16px;
+      }
       @media (max-width: 760px) {
         .cards {
           grid-template-columns: 1fr 1fr;
@@ -373,7 +441,7 @@
                   <th>Name</th>
                   <th>RSVP</th>
                   <th>Status</th>
-                  <th class="hide-sm">Ticket</th>
+                  <th>Ticket</th>
                 </tr>
               </thead>
               <tbody id="rows"></tbody>
@@ -382,8 +450,31 @@
         </div>
       </div>
     </div>
+    <div
+      class="qr-sheet"
+      id="qrSheet"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Guest ticket QR"
+    >
+      <div class="qr-box">
+        <p class="kicker">Guest ticket</p>
+        <h2 id="qrName"></h2>
+        <p class="qr-sub" id="qrSub"></p>
+        <div class="qr-code" id="qrCode"></div>
+        <p class="qr-id" id="qrId"></p>
+        <p class="qr-sub">Hold this screen up to the usher's scanner.</p>
+        <div class="qr-actions">
+          <a class="btn ghost small" id="qrOpen" target="_blank" rel="noopener"
+            >Open full ticket</a
+          >
+          <button class="btn small" id="qrClose" type="button">Done</button>
+        </div>
+      </div>
+    </div>
     <div class="toast" id="toast"></div>
 
+    <script src="lib/qrcode.min.js"></script>
     <script src="config.js"></script>
     <script src="api.js"></script>
     <script>
@@ -586,17 +677,18 @@
             if (g.source && g.source !== "RSVP")
               nameCell.append(el("small", {}, g.source));
             if (g.phone) nameCell.append(el("small", {}, String(g.phone)));
-            const tCell = el("td", { class: "hide-sm" });
-            if (g.source !== "Walk-in")
+            const tCell = el("td", {});
+            if (g.source !== "Walk-in" && g.attending !== "No")
               tCell.append(
                 el(
-                  "a",
+                  "button",
                   {
-                    href: ticketUrl(g.id) + "&view=1",
-                    target: "_blank",
-                    rel: "noopener",
+                    class: "qr-btn",
+                    type: "button",
+                    onclick: () => showQr(g),
+                    "aria-label": "Show " + g.name + "'s ticket QR",
                   },
-                  String(g.id),
+                  "QR",
                 ),
               );
             rows.append(
@@ -659,6 +751,32 @@
               ),
             );
         }
+
+        /* ---------- Show a guest's ticket QR (for guests who forgot theirs) ---------- */
+        function showQr(g) {
+          $("qrName").textContent = g.name;
+          $("qrSub").textContent =
+            g.partySize +
+            (g.partySize == 1 ? " person" : " people") +
+            (g.checkedIn ? " · already checked in" : "");
+          $("qrId").textContent = g.id;
+          $("qrOpen").href = ticketUrl(g.id) + "&view=1";
+          const box = $("qrCode");
+          box.textContent = "";
+          new QRCode(box, {
+            text: API.qrPayload(g.id),
+            width: 480,
+            height: 480,
+            colorDark: "#0B2545",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M,
+          });
+          $("qrSheet").classList.add("show");
+        }
+        $("qrClose").onclick = () => $("qrSheet").classList.remove("show");
+        $("qrSheet").addEventListener("click", (e) => {
+          if (e.target === $("qrSheet")) $("qrSheet").classList.remove("show");
+        });
 
         $("search").addEventListener("input", render);
         document.querySelectorAll(".chip").forEach(
