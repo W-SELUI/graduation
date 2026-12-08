@@ -1822,18 +1822,25 @@
         // Hero name: first / middle (italic) / last
         const hero = $("heroName");
         hero.textContent = "";
+        // Title before her first name. For another event, add  title: ""  (or "Mr.", "Mrs.") to honoree in config.js
+        const honorific =
+          E.honoree.title !== undefined ? E.honoree.title : "Dr.";
         if (nameParts.length >= 3) {
-          hero.append(nameParts[0]);
+          hero.append((honorific ? honorific + " " : "") + nameParts[0]);
           const mid = document.createElement("span");
           mid.className = "middle gold-text shimmer";
           mid.textContent = nameParts.slice(1, -1).join(" ");
           hero.append(mid, nameParts[nameParts.length - 1]);
         } else {
-          hero.textContent = E.honoree.fullName;
+          hero.textContent =
+            (honorific ? honorific + " " : "") + E.honoree.fullName;
         }
         $("degree").textContent = E.achievement;
         $("school").textContent = E.institution;
-        $("footName").textContent = "— Family of " + E.honoree.fullName;
+        $("footName").textContent =
+          "— Family of " +
+          (honorific ? honorific + " " : "") +
+          E.honoree.fullName;
 
         const portrait = $("portrait");
         function showInitials() {
