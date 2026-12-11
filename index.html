@@ -1492,6 +1492,14 @@
         font-weight: 500;
       }
 
+      /* Whole name in one style: same colour and size for every word */
+      .hero-name .middle {
+        font-size: 1em;
+        color: inherit;
+        margin: 0;
+        font-style: italic;
+      }
+
       @media (max-width: 380px) {
         .hero-name {
           font-size: 44px;
@@ -1829,7 +1837,7 @@
         if (nameParts.length >= 3) {
           hero.append((honorific ? honorific + " " : "") + nameParts[0]);
           const mid = document.createElement("span");
-          mid.className = "middle gold-text shimmer";
+          mid.className = "middle";
           mid.textContent = nameParts.slice(1, -1).join(" ");
           hero.append(mid, nameParts[nameParts.length - 1]);
         } else {
