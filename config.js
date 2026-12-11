@@ -25,7 +25,7 @@ window.EVENT = {
 
   // Photo: put a file called photo.jpg next to index.html.
   // Leave as "" to show the initials instead.
-  photo: "",
+  photo: "graduation.jpg",
 
   // ---------- When and where ----------
   // Use the local time of the venue + its UTC offset (Tonga is +13:00).
