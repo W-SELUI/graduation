@@ -52,7 +52,7 @@ window.EVENT = {
 
   // ---------- RSVP ----------
   rsvpBy: "14 December 2026", // shown on the page; "" to hide
-  maxPartySize: 12,
+  maxPartySize: 3,
 
   // ---------- Look ----------
   colors: {
