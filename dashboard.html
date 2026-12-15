@@ -229,6 +229,70 @@
         margin-top: 10px;
         word-break: break-all;
       }
+      .src-card {
+        margin-top: 12px;
+      }
+      .src-card h2 {
+        margin-bottom: 14px;
+      }
+      .src-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+      .src {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+        background: #fff;
+      }
+      .src .t {
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .src .n {
+        font-family: var(--serif);
+        font-size: 38px;
+        line-height: 1.1;
+        color: var(--primary);
+        margin-top: 4px;
+      }
+      .src .n small {
+        font-family: var(--sans);
+        font-size: 13px;
+        color: var(--muted);
+        margin-left: 4px;
+      }
+      .src .d {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .src .bar {
+        height: 5px;
+        border-radius: 5px;
+        background: var(--line);
+        margin-top: 10px;
+        overflow: hidden;
+      }
+      .src .bar i {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+      }
+      .src.link {
+        border-top: 3px solid var(--primary);
+      }
+      .src.paper {
+        border-top: 3px solid var(--accent);
+      }
+      @media (max-width: 760px) {
+        .src-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
       .qr-btn {
         border: 1px solid var(--accent);
         background: #fff;
@@ -375,6 +439,11 @@
           <div class="big" id="sReplies">0</div>
           <div class="lbl">total replies</div>
         </div>
+      </div>
+
+      <div class="card src-card">
+        <h2>Where the yeses come from</h2>
+        <div class="src-grid" id="srcGrid"></div>
       </div>
 
       <div class="grid2">
@@ -620,6 +689,76 @@
           $("sReplies").textContent = guests.filter(
             (g) => g.source !== "Walk-in",
           ).length;
+
+          // where the yeses come from
+          const SOURCES = [
+            {
+              key: "RSVP",
+              label: "Online link",
+              cls: "link",
+              unit: ["reply", "replies"],
+            },
+            {
+              key: "Paper invite",
+              label: "Paper invite",
+              cls: "paper",
+              unit: ["ticket", "tickets"],
+            },
+            {
+              key: "Added by host",
+              label: "Added by you",
+              cls: "",
+              unit: ["added", "added"],
+            },
+            {
+              key: "Walk-in",
+              label: "Walk-ins",
+              cls: "",
+              unit: ["group", "groups"],
+            },
+          ];
+          const sg = $("srcGrid");
+          sg.textContent = "";
+          SOURCES.forEach((src) => {
+            const rows = guests.filter(
+              (g) => (g.source || "RSVP") === src.key && g.attending === "Yes",
+            );
+            const isWalk = src.key === "Walk-in";
+            const people = rows.reduce(
+              (s, g) => s + (Number(isWalk ? g.arrived : g.partySize) || 0),
+              0,
+            );
+            const inRows = rows.filter((g) => g.checkedIn);
+            const arrivedP = inRows.reduce(
+              (s, g) => s + (Number(g.arrived) || 0),
+              0,
+            );
+            const n = el("div", { class: "n" }, String(people));
+            n.append(el("small", {}, people == 1 ? "person" : "people"));
+            const d1 = el(
+              "div",
+              { class: "d" },
+              rows.length + " " + src.unit[rows.length === 1 ? 0 : 1],
+            );
+            const box = el(
+              "div",
+              { class: "src " + src.cls },
+              el("div", { class: "t" }, src.label),
+              n,
+              d1,
+            );
+            if (!isWalk) {
+              box.append(el("div", { class: "d" }, arrivedP + " arrived"));
+              const bar = el("div", { class: "bar" });
+              const fill = el("i", {});
+              fill.style.width = people
+                ? Math.min(100, (arrivedP / people) * 100) + "%"
+                : "0";
+              bar.append(fill);
+              box.append(bar);
+            } else box.append(el("div", { class: "d" }, "added at the door"));
+            sg.append(box);
+          });
 
           // program
           const prog = $("prog");
