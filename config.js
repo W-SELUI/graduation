@@ -43,10 +43,10 @@ window.EVENT = {
   mc: "Setaleki Jr",
   program: [
     { title: "Lotu Kamata", by: "Fr. Mateo Kīvalu" },
-    { title: "Lea Talitali", by: "Mrs. Sālote Selui" },
+    { title: "Lea Talitali", by: "Mrs. Fane Lino" },
     { title: "Tauʻolunga", by: "Veisinia" },
     { title: "Ha lea māfana pe tauʻolunga", by: "" },
-    { title: "Lea Fakamālō", by: "Soane Selui" },
+    { title: "Lea Fakamālō", by: "Sitiveni Selui" },
     { title: "Lotu Tuku", by: "Rev. Samisoni Selui" },
   ],
 
