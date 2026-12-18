@@ -41,15 +41,17 @@ window.EVENT = {
 
   // ---------- Program ----------
   mc: "Setaleki Jr",
-  program: [
+    program: [
     { title: "Lotu Kamata", by: "Fr. Mateo Kīvalu" },
-    { title: "Lea Talitali", by: "Mrs. Fane Lino" },
+    { title: "Lea Talitali", by: "Fane Lino" },
+    { title: "Ouau ʻo e keke", by: "" },
+    { title: "Tapuaki ʻo e meʻakai", by: "" },
     { title: "Tauʻolunga", by: "Veisinia" },
-    { title: "Ha lea māfana pe tauʻolunga", by: "" },
-    { title: "Lea Fakamālō", by: "Sitiveni Selui" },
-    { title: "Lotu Tuku", by: "Rev. Samisoni Selui" },
+    { title: "Lea māfana pe tauʻolunga", by: "" },
+    { title: "Lea Fakamālō", by: "Soane Selui" },
+    { title: "Kelesi", by: "" },
   ],
-
+  
   // ---------- RSVP ----------
   rsvpBy: "14 December 2026", // shown on the page; "" to hide
   maxPartySize: 3,
